@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Seni Seviyorum Bernur 💞</title>
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(circle at bottom, #ffb6c1 0%, #ff69b4 80%);
+    touch-action: manipulation;
+  }
+
+  canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  h1 {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #fff;
+    font-family: 'Pacifico', cursive;
+    font-size: 3em;
+    text-shadow: 0 0 20px #ff1493, 0 0 40px #ff69b4;
+    text-align: center;
+    animation: glow 2s ease-in-out infinite alternate;
+  }
+
+  @keyframes glow {
+    from { text-shadow: 0 0 10px #ff69b4, 0 0 20px #ff1493; }
+    to { text-shadow: 0 0 30px #ff69b4, 0 0 60px #ff1493; }
+  }
+
+  .heart {
+    position: absolute;
+    font-size: 24px;
+    color: #ff69b4;
+    pointer-events: none;
+    animation: floatUp 2s ease-out forwards;
+  }
+
+  @keyframes floatUp {
+    0% { opacity: 1; transform: translateY(0) scale(1); }
+    100% { opacity: 0; transform: translateY(-100px) scale(1.5); }
+  }
+</style>
+</head>
+<body>
+<canvas id="fireworks"></canvas>
+<h1>Seni Seviyorum Bernur 💞</h1>
+
+<script>
+// --- Fireworks setup ---
+const canvas = document.getElementById('fireworks');
+const ctx = canvas.getContext('2d');
+let cw, ch;
+function resizeCanvas() {
+  cw = canvas.width = window.innerWidth;
+  ch = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+let fireworks = [];
+function random(min, max) { return Math.random() * (max - min) + min; }
+
+class Firework {
+  constructor(x, y, color) {
+    this.x = x;
+    this.y = y;
+    this.particles = [];
+    this.color = color;
+    for (let i = 0; i < 80; i++) {
+      const angle = (Math.PI * 2 * i) / 80;
+      const speed = random(1, 5);
+      this.particles.push({
+        x: x, y: y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        alpha: 1,
+        decay: random(0.01, 0.03)
+      });
+    }
+  }
+  update() {
+    this.particles.forEach(p => {
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.02;
+      p.alpha -= p.decay;
+    });
+    this.particles = this.particles.filter(p => p.alpha > 0);
+  }
+  draw(ctx) {
+    this.particles.forEach(p => {
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle = this.color;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, 2, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    ctx.globalAlpha = 1;
+  }
+}
+
+function animate() {
+  ctx.fillStyle = "rgba(0,0,0,0.2)";
+  ctx.fillRect(0,0,cw,ch);
+  fireworks.forEach((fw, i) => {
+    fw.update();
+    fw.draw(ctx);
+    if (fw.particles.length === 0) fireworks.splice(i,1);
+  });
+  requestAnimationFrame(animate);
+}
+animate();
+
+// sürekli rastgele havai fişek patlat
+setInterval(() => {
+  fireworks.push(new Firework(random(0, cw), random(ch*0.2, ch*0.8), "rgba(255,105,180,1)"));
+}, 700);
+
+// dokunma & tıklama efekti (hem kalp hem havai fişek)
+function spawnHeart(x, y) {
+  const heart = document.createElement('div');
+  heart.className = 'heart';
+  heart.textContent = '💞';
+  heart.style.left = x + 'px';
+  heart.style.top = y + 'px';
+  document.body.appendChild(heart);
+  setTimeout(() => heart.remove(), 2000);
+}
+
+function explode(x, y) {
+  fireworks.push(new Firework(x, y, "rgba(255,182,193,1)"));
+}
+
+document.addEventListener('click', e => {
+  spawnHeart(e.clientX, e.clientY);
+  explode(e.clientX, e.clientY);
+});
+
+document.addEventListener('touchstart', e => {
+  const touch = e.touches[0];
+  spawnHeart(touch.clientX, touch.clientY);
+  explode(touch.clientX, touch.clientY);
+});
+</script>
+</body>
+</html>
